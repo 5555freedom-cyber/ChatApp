@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ChatApp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login">
+        <h2>招待コードを入力</h2>
+        <input id="inviteCode" placeholder="コード">
+        <button onclick="checkCode()">入る</button>
+    </div>
+
+    <div id="chat" style="display:none;">
+        <h1>ChatApp</h1>
+
+        <input id="msg" placeholder="メッセージ">
+        <button onclick="send()">送信</button>
+
+        <ul id="messages"></ul>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const socket = io();
+
+        const INVITE_CODE = "12123456tjrvovh65432121";
+
+        function checkCode() {
+            const code = document.getElementById("inviteCode").value;
+
+            if (code === INVITE_CODE) {
+                document.getElementById("login").style.display = "none";
+                document.getElementById("chat").style.display = "block";
+            } else {
+                alert("コードが違います");
+            }
+        }
+
+        function send() {
+            const text = document.getElementById("msg").value;
+
+            if (text.trim() === "") return;
+
+            socket.emit("chat message", text);
+
+            document.getElementById("msg").value = "";
+        }
+
+        socket.on("chat message", (msg) => {
+            const li = document.createElement("li");
+            li.textContent = msg;
+
+            document.getElementById("messages").appendChild(li);
+        });
+    </script>
+
+</body>
+</html>
